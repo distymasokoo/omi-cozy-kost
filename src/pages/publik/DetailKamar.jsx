@@ -38,11 +38,15 @@ export default function DetailKamar() {
           <PhotoPlaceholder tall />
           <div className="card">
             <h2 className="card-title">Fasilitas kamar</h2>
-            <ul className="list-check list-cols">
-              {k.fasilitas.map((f) => (
-                <li key={f.fasilitas_id}><Check size={16} aria-hidden="true" /> {labelFasilitas(f)}</li>
-              ))}
-            </ul>
+            {k.fasilitas.length ? (
+              <ul className="list-check list-cols">
+                {k.fasilitas.map((f) => (
+                  <li key={f.fasilitas_id}><Check size={16} aria-hidden="true" /> {labelFasilitas(f)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="muted">Fasilitas kamar ini belum dicatat oleh admin.</p>
+            )}
           </div>
           <div className="card">
             <h2 className="card-title">Fasilitas umum</h2>

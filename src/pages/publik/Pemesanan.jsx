@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, MessageCircle, Search, Handshake, ClipboardList, UserRound } from 'lucide-react';
 import EntityForm from '../../components/EntityForm.jsx';
-import OrderButton, { waLink } from '../../components/OrderButton.jsx';
+import OrderButton, { waLink, useWhatsappAdmin } from '../../components/OrderButton.jsx';
 import { PageHeader, Card, Notice, StatusBadge, DetailList, EmptyState } from '../../components/ui.jsx';
 import { useData } from '../../services/useData.js';
 import { kamarLengkap } from '../../services/api.js';
@@ -24,6 +24,7 @@ export default function Pemesanan() {
   const kode = params.get('kamar') || '';
   const dipilih = kamar.find((k) => k.kode_kamar === kode);
   const [pesan, setPesan] = useState('');
+  const nomorWa = useWhatsappAdmin();
 
   // Field mengikuti atribut PENGHUNI dan BOOKING pada laporan.
   const fields = [
@@ -38,7 +39,7 @@ export default function Pemesanan() {
         full: true,
       },
       tanggal_mulai: { label: 'Rencana tanggal mulai' },
-      tanggal_selesai: { label: 'Rencana tanggal selesai' },
+      tanggal_selesai: { label: 'Rencana tanggal selesai', help: 'Opsional.' },
     }),
   ];
 
@@ -48,9 +49,9 @@ export default function Pemesanan() {
       `Halo Admin OMI Cozy Kost, saya ingin memesan kamar.\n` +
       `Nama: ${d.nama_penghuni}\nNo. telepon: ${d.no_telepon}\n` +
       `Kamar: ${d.kode_kamar} (${k?.nama_tipe})\n` +
-      `Rencana sewa: ${tanggal(d.tanggal_mulai)} s.d. ${tanggal(d.tanggal_selesai)}`;
+      `Rencana sewa: mulai ${tanggal(d.tanggal_mulai)}${d.tanggal_selesai ? ` s.d. ${tanggal(d.tanggal_selesai)}` : ''}`;
     setPesan(teks);
-    const href = waLink(teks);
+    const href = waLink(teks, nomorWa);
     if (href) {
       window.open(href, '_blank', 'noopener');
       return { status: { tone: 'success', text: 'WhatsApp admin dibuka di tab baru.' } };
@@ -59,7 +60,7 @@ export default function Pemesanan() {
       status: {
         tone: 'info',
         title: 'Pesan siap dikirim',
-        text: 'Nomor WhatsApp admin belum tersedia, sehingga pesan belum dapat dikirim. Data ini tidak disimpan oleh website.',
+        text: 'Nomor WhatsApp admin belum tercatat di database, sehingga pesan belum dapat dikirim. Data ini tidak disimpan oleh website.',
       },
     };
   };

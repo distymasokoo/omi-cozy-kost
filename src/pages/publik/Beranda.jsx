@@ -82,7 +82,13 @@ export default function Beranda() {
   const fasUmum = (fasilitas || []).filter((f) => f.jenis_fasilitas === 'Umum');
   const perTipe = tipeList.map((t) => {
     const ks = rooms.filter((k) => k.tipe_id === t.tipe_id);
-    return { ...t, jumlah: ks.length, kode: ks.map((k) => k.kode_kamar), fasilitas: ks[0]?.fasilitas || [] };
+    // Fasilitas yang dimiliki semua kamar bertipe ini (kamar yang fasilitasnya belum dicatat diabaikan);
+    // fasilitas khusus per kamar ditampilkan di halaman detail kamar.
+    const tercatat = ks.filter((k) => k.fasilitas.length);
+    const sama = tercatat.length
+      ? tercatat[0].fasilitas.filter((f) => tercatat.every((k) => k.fasilitas.some((x) => x.fasilitas_id === f.fasilitas_id)))
+      : [];
+    return { ...t, jumlah: ks.length, kode: ks.map((k) => k.kode_kamar), fasilitas: sama };
   });
   const hargaMin = tipeList.length ? Math.min(...tipeList.map((t) => t.harga_sewa)) : null;
 

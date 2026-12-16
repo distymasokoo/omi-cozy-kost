@@ -31,40 +31,35 @@ npm run dev                      # website di http://localhost:5173 (/api diteru
 | Calon penghuni | `/` | Informasi kost, tipe kamar, fasilitas, tata letak (peta kode kamar), cara pemesanan, Google Maps |
 | | `/kamar`, `/kamar/:kode` | Daftar kamar dari database, filter tipe/status/kode, urut harga, detail kamar, tombol Order |
 | | `/pemesanan` | Alur pemesanan, kamar dipilih, form yang menyusun pesan Order ke WhatsApp admin |
-| Penghuni & admin | `/masuk` | Login penghuni (nama lengkap + nomor kamar booking yang berjalan, BAB 7.2) dan admin (username + password) |
-| Penghuni | `/penghuni/...` | Informasi sewa, pembayaran (kirim pembayaran + bukti, bukti tambahan, riwayat), pengaduan, pengajuan keluar |
-| Admin | `/admin/...` | Ringkasan, kamar/tipe/fasilitas, penghuni, booking, verifikasi pembayaran, metode pembayaran, pengaduan, pengajuan keluar |
+| Penghuni & admin | `/masuk` | Login penghuni (nama lengkap + nomor kamar booking Dipesan/Aktif) dan admin (username + password) |
+| Penghuni | `/penghuni/...` | Informasi sewa, tagihan & pembayaran (bayar tagihan, pembayaran awal, bukti tambahan/unggah ulang, riwayat), pengaduan, pengajuan keluar |
+| Admin | `/admin/...` | Ringkasan (view `vw_dashboard_kost`), kamar/tipe/fasilitas, penghuni, booking, tagihan, verifikasi pembayaran, metode pembayaran, pengaduan, pengajuan keluar |
 
 ## Backend (`api/`)
 
 - `api/index.js` satu function untuk semua rute `/api/*`; logika di `api/_lib/app.js`.
 - `GET /api/<tabel>`: tipe_kamar, kamar, fasilitas, fasilitas_kamar terbuka untuk umum; tabel lain
   butuh login. Penghuni hanya menerima data miliknya sendiri.
-- `POST /api/login`, `GET /api/sesi`, `POST /api/<tabel>`, `PATCH /api/<tabel>/<id>`,
-  `GET /api/bukti_pembayaran/<id>/file`.
-- Aturan bisnis: verifikasi pembayaran mencatat `admin_id` dan `tanggal_verifikasi`; pengajuan keluar
-  yang disetujui membuat booking Selesai dan penghuni Tidak Aktif bila tidak punya booking
-  Dipesan/Aktif lain. Anti double booking dijaga constraint database.
+- `POST /api/login`, `GET /api/sesi`, `GET /api/kontak` (nomor WhatsApp admin dari `admin.no_telepon`),
+  `GET /api/ringkasan`, `POST /api/<tabel>`, `PATCH /api/<tabel>/<id>`, `GET /api/bukti_pembayaran/<id>/file`.
+- Aturan bisnis dijalankan database (trigger): sinkronisasi status kamar & penghuni, validasi kamar
+  Tidak Aktif, proses pengajuan keluar, validasi pembayaran tagihan, tagihan Lunas setelah verifikasi.
+- `proses_tagihan_bulanan(CURRENT_DATE)` dipanggil backend setiap kali tagihan atau ringkasan dibaca.
+- Bukti baru pada pembayaran Ditolak mengembalikan pembayaran ke Menunggu Verifikasi.
 - File bukti pembayaran (gambar/PDF, maks. 3 MB) disimpan sebagai data URL di kolom `file_bukti`.
-- Variabel lingkungan: `DATABASE_URL` (dari integrasi Neon) dan `AUTH_SECRET` (penanda tangan token login).
+- Zona waktu database `Asia/Jakarta`. Variabel lingkungan: `DATABASE_URL` dan `AUTH_SECRET`.
 
 ## Data di database
 
-Disalin dari file `DB OMI` milik pemilik: struktur 12 tabel, tipe kamar, 13 kamar, 18 fasilitas,
-fasilitas kamar, dan akun admin. Data uji coba (penghuni tes, metode demo, booking, pembayaran,
-pengaduan, pengajuan keluar simulasi) sengaja tidak disalin, sehingga tabel transaksi kosong.
-
-## Perbedaan database dengan laporan (website mengikuti database)
-
-- Tabel `admin` berisi `username` dan `password_hash` (bcrypt), tanpa `nama_admin`.
-- `penghuni.no_telepon` dan `pengajuan_keluar.tanggal_keluar` boleh kosong.
-- `nama_fasilitas` berbahasa Indonesia dengan nomor id berbeda dari laporan; Deluxe mendapat Tempat tidur.
+Dipulihkan dari file `DB OMI fix` milik pemilik: 13 tabel, 4 view, function & trigger, 2 tipe kamar,
+10 kamar (201–205, 301–305), 18 fasilitas, fasilitas kamar, 1 metode pembayaran, dan akun admin.
+Tabel transaksi kosong (tanpa data uji coba).
 
 ## Yang belum tersedia
 
-- **Nomor WhatsApp admin** — isi `KONTAK.whatsappAdmin` di `src/config.js` (format `62…`).
 - **Foto kamar** — kartu kamar menampilkan "Foto kamar belum tersedia".
 - **Denah bangunan** — komponen `DenahKos` punya prop `denah` yang tinggal diisi.
+- **Fasilitas kamar 205** — belum dicatat di tabel `fasilitas_kamar`.
 
 ## Lokasi
 

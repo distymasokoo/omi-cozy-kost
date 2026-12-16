@@ -4,9 +4,9 @@ import { Info, Inbox, X, CircleAlert, CircleCheck } from 'lucide-react';
 /* ---------- Badge status ---------- */
 const NADA = {
   // gelap = kondisi final/positif, sedang = proses, garis = menunggu, pudar = nonaktif/ditolak
-  Tersedia: 'solid', Aktif: 'solid', Terverifikasi: 'solid', Selesai: 'solid', Disetujui: 'solid', true: 'solid',
-  Dipesan: 'mid', Diproses: 'mid', Terisi: 'mid',
-  Menunggu: 'outline', 'Menunggu Verifikasi': 'outline',
+  Tersedia: 'solid', Aktif: 'solid', Terverifikasi: 'solid', Selesai: 'solid', Disetujui: 'solid', Lunas: 'solid', true: 'solid',
+  Dipesan: 'mid', Diproses: 'mid', Terisi: 'mid', Terlambat: 'mid',
+  Menunggu: 'outline', 'Menunggu Verifikasi': 'outline', 'Belum Dibayar': 'outline',
   'Tidak Aktif': 'muted', Ditolak: 'muted', Dibatalkan: 'muted', false: 'muted',
 };
 

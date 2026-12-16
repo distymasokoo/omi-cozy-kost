@@ -115,7 +115,7 @@ export async function bukaBukti(buktiId) {
 
 /* ------------------------------ Login ------------------------------ */
 
-/** Admin: username + password. Penghuni: nama lengkap + nomor kamar (laporan BAB 7.2). */
+/** Admin: username + password. Penghuni: nama lengkap + nomor kamar booking Dipesan/Aktif. */
 export async function login(peran, kredensial) {
   const hasil = await request('POST', 'login', { peran, ...kredensial });
   simpanSesi(hasil);
@@ -135,7 +135,7 @@ export async function segarkanSesi() {
   return hasil;
 }
 
-/* ---------- Query gabungan (setara contoh query BAB 5.8) ---------- */
+/* ---------- Query gabungan (gabungan kamar, tipe, dan fasilitas) ---------- */
 
 /** Informasi kamar beserta tipe, harga, dan fasilitasnya. */
 export async function kamarLengkap() {
@@ -155,6 +155,23 @@ export async function kamarLengkap() {
       fasilitas: fasilitas.filter((f) => ids.includes(f.fasilitas_id)),
     };
   });
+}
+
+/** Ringkasan dashboard admin dari view vw_dashboard_kost. */
+export function ringkasan() {
+  return request('GET', 'ringkasan');
+}
+
+/** Nomor WhatsApp admin (admin.no_telepon) untuk tombol Order; null bila belum diisi. */
+let kontakCache;
+export function whatsappAdmin() {
+  kontakCache ??= request('GET', 'kontak')
+    .then((r) => r.whatsapp || null)
+    .catch(() => {
+      kontakCache = undefined;
+      return null;
+    });
+  return kontakCache;
 }
 
 export async function fasilitasUmum() {

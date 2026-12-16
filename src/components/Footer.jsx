@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { BISNIS, LOKASI } from '../config.js';
@@ -10,7 +10,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="footer-text">
-            Penyewaan kamar kos dengan dua tipe kamar, Standard dan Deluxe, dengan total 13 kamar.
+            Penyewaan kamar kos dengan dua tipe kamar, Standard dan Deluxe, dengan total 10 kamar.
           </p>
         </div>
         <div>
@@ -32,7 +32,7 @@ export default function Footer() {
           </a>
         </div>
       </div>
-      <div className="container footer-bottom">© {new Date().getFullYear()} {BISNIS.nama}</div>
+      <div className="container footer-bottom">Â© {new Date().getFullYear()} {BISNIS.nama}</div>
     </footer>
   );
 }

@@ -10,12 +10,8 @@ export const BISNIS = {
     'Griya Puri Sengkaling, Jalan Raya Dermo Blok A1, Mulyoagung, Dau, Kabupaten Malang, Jawa Timur, Indonesia',
 };
 
-export const KONTAK = {
-  // Nomor WhatsApp admin belum tercantum di laporan maupun pesan pemilik.
-  // Isi dengan format internasional tanpa tanda + (contoh pola: 62xxxxxxxxxx)
-  // agar tombol Order langsung membuka WhatsApp admin.
-  whatsappAdmin: '',
-};
+// Nomor WhatsApp admin untuk tombol Order diambil dari database
+// (kolom admin.no_telepon) melalui endpoint /api/kontak.
 
 export const LOKASI = {
   // Link Google Maps resmi dari pemilik (sumber lokasi utama).

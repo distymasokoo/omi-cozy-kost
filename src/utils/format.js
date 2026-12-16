@@ -10,6 +10,14 @@ export function tanggal(v) {
   return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
 }
 
+/** Periode tagihan (kolom periode_bulan), misalnya "Februari 2027". */
+export function bulan(v) {
+  if (!v) return '—';
+  const d = new Date(`${String(v).slice(0, 10)}T00:00:00`);
+  if (Number.isNaN(d.getTime())) return String(v);
+  return d.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+}
+
 export function waktu(v) {
   if (!v) return '—';
   const d = new Date(v);

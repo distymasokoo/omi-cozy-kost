@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Outlet, useLocation, Link } from 'react-router-dom';
-import { LayoutDashboard, BedDouble, Users, CalendarCheck, Wallet, CreditCard, MessageSquareWarning, LogOut, Home } from 'lucide-react';
+import { LayoutDashboard, BedDouble, Users, CalendarCheck, Wallet, CreditCard, MessageSquareWarning, LogOut, Home, Receipt } from 'lucide-react';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import DashboardLayout from './components/DashboardLayout.jsx';
@@ -12,7 +12,7 @@ import Pemesanan from './pages/publik/Pemesanan.jsx';
 import Masuk from './pages/publik/Masuk.jsx';
 import { InfoSewa, PembayaranPenghuni, PengaduanPenghuni, PengajuanKeluarPenghuni } from './pages/penghuni/PortalPenghuni.jsx';
 import {
-  RingkasanAdmin, KamarAdmin, PenghuniAdmin, BookingAdmin, PembayaranAdmin, MetodeAdmin, PengaduanAdmin, PengajuanKeluarAdmin,
+  RingkasanAdmin, KamarAdmin, PenghuniAdmin, BookingAdmin, TagihanAdmin, PembayaranAdmin, MetodeAdmin, PengaduanAdmin, PengajuanKeluarAdmin,
 } from './pages/admin/DashboardAdmin.jsx';
 
 const MENU_ADMIN = [
@@ -20,6 +20,7 @@ const MENU_ADMIN = [
   { to: '/admin/kamar', label: 'Kamar', icon: BedDouble },
   { to: '/admin/penghuni', label: 'Penghuni', icon: Users },
   { to: '/admin/booking', label: 'Booking', icon: CalendarCheck },
+  { to: '/admin/tagihan', label: 'Tagihan', icon: Receipt },
   { to: '/admin/pembayaran', label: 'Pembayaran', icon: Wallet },
   { to: '/admin/metode-pembayaran', label: 'Metode Pembayaran', icon: CreditCard },
   { to: '/admin/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
@@ -28,7 +29,7 @@ const MENU_ADMIN = [
 
 const MENU_PENGHUNI = [
   { to: '/penghuni', label: 'Informasi Sewa', icon: Home, end: true },
-  { to: '/penghuni/pembayaran', label: 'Pembayaran', icon: Wallet },
+  { to: '/penghuni/pembayaran', label: 'Tagihan & Pembayaran', icon: Wallet },
   { to: '/penghuni/pengaduan', label: 'Pengaduan', icon: MessageSquareWarning },
   { to: '/penghuni/pengajuan-keluar', label: 'Pengajuan Keluar', icon: LogOut },
 ];
@@ -92,6 +93,7 @@ export default function App() {
           <Route path="kamar" element={<KamarAdmin />} />
           <Route path="penghuni" element={<PenghuniAdmin />} />
           <Route path="booking" element={<BookingAdmin />} />
+          <Route path="tagihan" element={<TagihanAdmin />} />
           <Route path="pembayaran" element={<PembayaranAdmin />} />
           <Route path="metode-pembayaran" element={<MetodeAdmin />} />
           <Route path="pengaduan" element={<PengaduanAdmin />} />

@@ -1,8 +1,6 @@
-// Struktur 12 tabel database PostgreSQL omi_cozy_kost (file DB OMI dari pemilik),
-// yang dirancang pada laporan "Perancangan dan Implementasi Database Sistem
-// Informasi Manajemen Omi Cozy Kos". Bila database berbeda dari laporan,
-// yang diikuti adalah database (admin memakai password_hash tanpa nama_admin;
-// no_telepon dan tanggal_keluar boleh kosong).
+// Struktur 13 tabel database PostgreSQL omi_cozy_kost (file "DB OMI fix" dari pemilik),
+// sesuai laporan final "Perancangan dan Implementasi Database Sistem Informasi
+// Manajemen Omi Cozy Kos" (BAB 4.2).
 //
 // Properti kolom:
 //   name      : nama atribut di database
@@ -24,6 +22,7 @@ export const STATUS = {
   pembayaran: ['Menunggu Verifikasi', 'Terverifikasi', 'Ditolak'],
   pengaduan: ['Menunggu', 'Diproses', 'Selesai', 'Ditolak'],
   pengajuanKeluar: ['Menunggu', 'Disetujui', 'Ditolak'],
+  tagihan: ['Belum Dibayar', 'Terlambat', 'Lunas', 'Dibatalkan'],
 };
 
 export const SCHEMA = {
@@ -34,6 +33,7 @@ export const SCHEMA = {
       { name: 'admin_id', label: 'ID Admin', type: 'serial', pk: true },
       { name: 'username', label: 'Username', type: 'varchar', max: 50, required: true, unique: true },
       { name: 'password_hash', label: 'Password', type: 'text' },
+      { name: 'no_telepon', label: 'No. Telepon', type: 'varchar', max: 20 },
     ],
   },
   penghuni: {
@@ -90,7 +90,7 @@ export const SCHEMA = {
       { name: 'kode_kamar', label: 'Kamar', type: 'char', max: 3, required: true, fk: 'kamar' },
       { name: 'admin_id', label: 'Admin Pencatat', type: 'int', required: true, fk: 'admin' },
       { name: 'tanggal_mulai', label: 'Tanggal Mulai', type: 'date', required: true },
-      { name: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date', required: true },
+      { name: 'tanggal_selesai', label: 'Tanggal Selesai', type: 'date', help: 'Boleh dikosongkan bila masa sewa belum memiliki tanggal berakhir.' },
       { name: 'status_booking', label: 'Status Booking', type: 'varchar', max: 20, required: true, options: STATUS.booking, default: 'Dipesan' },
     ],
   },
@@ -119,6 +119,7 @@ export const SCHEMA = {
       { name: 'tanggal_bayar', label: 'Tanggal Bayar', type: 'date', required: true },
       { name: 'status_pembayaran', label: 'Status Pembayaran', type: 'varchar', max: 30, required: true, options: STATUS.pembayaran, default: 'Menunggu Verifikasi' },
       { name: 'tanggal_verifikasi', label: 'Tanggal Verifikasi', type: 'timestamp' },
+      { name: 'tagihan_id', label: 'Tagihan', type: 'int', fk: 'tagihan' },
     ],
   },
   bukti_pembayaran: {
@@ -155,6 +156,22 @@ export const SCHEMA = {
       { name: 'tanggal_keluar', label: 'Tanggal Keluar', type: 'date' },
       { name: 'alasan', label: 'Alasan', type: 'text' },
       { name: 'status_verifikasi', label: 'Status Verifikasi', type: 'varchar', max: 20, required: true, options: STATUS.pengajuanKeluar, default: 'Menunggu' },
+    ],
+  },
+  tagihan: {
+    label: 'Tagihan',
+    pk: ['tagihan_id'],
+    columns: [
+      { name: 'tagihan_id', label: 'ID Tagihan', type: 'serial', pk: true },
+      { name: 'booking_id', label: 'Booking', type: 'int', required: true, fk: 'booking' },
+      { name: 'periode_bulan', label: 'Periode Bulan', type: 'date', required: true },
+      { name: 'tanggal_jatuh_tempo', label: 'Tanggal Jatuh Tempo', type: 'date', required: true },
+      { name: 'jumlah_tagihan', label: 'Jumlah Tagihan', type: 'numeric', required: true, minExclusive: 0 },
+      { name: 'status_tagihan', label: 'Status Tagihan', type: 'varchar', max: 30, required: true, options: STATUS.tagihan, default: 'Belum Dibayar' },
+      { name: 'tanggal_pelunasan', label: 'Tanggal Pelunasan', type: 'date' },
+      { name: 'catatan_admin', label: 'Catatan Admin', type: 'text' },
+      { name: 'created_at', label: 'Dibuat', type: 'timestamp' },
+      { name: 'updated_at', label: 'Diperbarui', type: 'timestamp' },
     ],
   },
 };

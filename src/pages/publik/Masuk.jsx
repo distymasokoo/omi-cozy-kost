@@ -14,7 +14,7 @@ export default function Masuk() {
   const { data } = useData(() => list('kamar'));
   const kamar = data || [];
 
-  // Laporan BAB 7.2: login penghuni menggunakan nama lengkap dan nomor kamar.
+  // Login penghuni menggunakan nama lengkap dan nomor kamar dari booking yang sedang berjalan.
   const fieldsPenghuni = [
     { ...kolom('penghuni', 'nama_penghuni'), label: 'Nama lengkap' },
     { ...kolom('kamar', 'kode_kamar'), label: 'Nomor kamar', choices: kamar.map((k) => ({ value: k.kode_kamar, label: k.kode_kamar })) },
