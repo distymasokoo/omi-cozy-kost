@@ -3,6 +3,8 @@
 Frontend sistem informasi OMI Cozy Kost berdasarkan laporan *Perancangan dan Implementasi
 Database Sistem Informasi Manajemen Omi Cozy Kos*. **Belum terhubung ke database SQL.**
 
+Versi online (GitHub Pages): https://distymasokoo.github.io/omi-cozy-kost/
+
 ## Menjalankan
 
 Butuh Node.js 18 atau lebih baru.
