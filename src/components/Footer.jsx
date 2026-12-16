@@ -1,4 +1,4 @@
-﻿import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { MapPin } from 'lucide-react';
 import Logo from './Logo.jsx';
 import { BISNIS, LOKASI } from '../config.js';
@@ -10,7 +10,7 @@ export default function Footer() {
         <div>
           <Logo />
           <p className="footer-text">
-            Penyewaan kamar kos dengan dua tipe kamar, Standard dan Deluxe, dengan total 10 kamar.
+            Penyewaan kamar kos putri dengan dua tipe kamar, Standard dan Deluxe.
           </p>
         </div>
         <div>
