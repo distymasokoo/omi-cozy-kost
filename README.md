@@ -3,7 +3,9 @@
 Frontend sistem informasi OMI Cozy Kost berdasarkan laporan *Perancangan dan Implementasi
 Database Sistem Informasi Manajemen Omi Cozy Kos*. **Belum terhubung ke database SQL.**
 
-Versi online (GitHub Pages): https://distymasokoo.github.io/omi-cozy-kost/
+Versi online:
+- Vercel: https://omi-cozy-kost.vercel.app (deploy ulang: `npx vercel deploy --prod`)
+- GitHub Pages: https://distymasokoo.github.io/omi-cozy-kost/ (otomatis setiap push ke `main`)
 
 ## Menjalankan
 
