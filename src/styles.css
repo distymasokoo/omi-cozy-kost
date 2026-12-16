@@ -227,12 +227,12 @@ textarea.input { resize: vertical; min-height: 92px; }
 .denah-tile strong { font-size: 16px; }
 .denah-tile span:not(.badge) { font-size: 12px; color: var(--text-muted); }
 .denah-tile .badge { font-size: 11px; padding: 2px 6px; }
-.tipe-1 { background: var(--white); }
-.tipe-2 { background: var(--gray-50); border-color: var(--gray-400); }
+.tile-tersedia { background: var(--white); }
+.tile-tidak { background: var(--gray-50); border-color: var(--gray-400); }
 .denah-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); }
 .denah-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--gray-200); }
-.swatch.tipe-2 { border-color: var(--gray-400); }
+.swatch.tile-tidak { border-color: var(--gray-400); }
 .denah-grid { display: grid; gap: 6px; }
 .denah-area { border: 1px solid var(--gray-200); border-radius: 6px; padding: 8px; font-size: 13px; background: var(--gray-50); }
 .denah-room { background: var(--white); font-weight: 600; }

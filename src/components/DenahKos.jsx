@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { LayoutGrid, Info } from 'lucide-react';
 import { EmptyState, StatusBadge } from './ui.jsx';
-import { STATUS } from '../data/schema.js';
 
 /**
  * Visualisasi tata letak kos.
@@ -69,7 +68,7 @@ export default function DenahKos({ kamar = [], denah = null, compact = false }) 
                 <span className="denah-row-label">Lantai {g}</span>
                 <div className="denah-tiles">
                   {grup[g].map((k) => (
-                    <Link key={k.kode_kamar} to={`/kamar/${k.kode_kamar}`} className={`denah-tile tipe-${k.tipe_id}`} title={`Kamar ${k.kode_kamar} · ${k.nama_tipe}`}>
+                    <Link key={k.kode_kamar} to={`/kamar/${k.kode_kamar}`} className={`denah-tile ${k.status_kamar === 'Tersedia' ? 'tile-tersedia' : 'tile-tidak'}`} title={`Kamar ${k.kode_kamar} · ${k.nama_tipe}`}>
                       <strong>{k.kode_kamar}</strong>
                       <span>{k.nama_tipe}</span>
                       {!compact && <StatusBadge value={k.status_kamar} kosong="Status —" />}
@@ -80,9 +79,8 @@ export default function DenahKos({ kamar = [], denah = null, compact = false }) 
             ))
         )}
         <div className="denah-legend">
-          <span><i className="swatch tipe-1" /> Standard</span>
-          <span><i className="swatch tipe-2" /> Deluxe</span>
-          {!compact && <span className="muted">Status kamar: {STATUS.kamar.join(' · ')}</span>}
+          <span><i className="swatch tile-tersedia" /> Tersedia</span>
+          <span><i className="swatch tile-tidak" /> Terisi / dipesan / tidak aktif</span>
         </div>
       </div>
     </div>
