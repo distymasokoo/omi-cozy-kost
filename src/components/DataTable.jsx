@@ -14,7 +14,6 @@ export default function DataTable({ columns, rows = [], rowKey, onRowClick, empt
             {columns.map((c) => (
               <th key={c.name} scope="col" className={c.align === 'right' ? 'ta-right' : ''}>
                 {c.label}
-                {c.showName !== false && <span className="th-attr">{c.name}</span>}
               </th>
             ))}
           </tr>
