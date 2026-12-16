@@ -188,7 +188,6 @@ function Field({ f, value, error, onChange }) {
     <div className={`field ${f.full || f.type === 'text' || f.input === 'checklist' ? 'field-full' : ''}`}>
       <label htmlFor={id} id={`${id}-lbl`} className="label">
         {f.label} {f.required && f.input !== 'readonly' && <span className="req" aria-hidden="true">*</span>}
-        {f.input !== 'password' && <span className="label-attr">{f.name}</span>}
       </label>
       {control}
       {error ? (

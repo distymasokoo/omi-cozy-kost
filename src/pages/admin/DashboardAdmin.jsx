@@ -547,7 +547,7 @@ function ProsesPengajuan({ p, label }) {
       {!selesai && p.status_verifikasi === 'Menunggu' && (
         <>
           <label className="field">
-            <span className="label">Tanggal keluar <span className="label-attr">tanggal_keluar</span></span>
+            <span className="label">Tanggal keluar</span>
             <input type="date" className="input" value={tglKeluar} onChange={(e) => setTglKeluar(e.target.value)} />
             <span className="field-help">Dapat disesuaikan admin sebelum menyetujui pengajuan.</span>
           </label>
