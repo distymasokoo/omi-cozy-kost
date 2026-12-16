@@ -1,0 +1,26 @@
+{
+  "name": "omi-cozy-kost",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Frontend sistem informasi OMI Cozy Kost (belum terhubung ke database SQL)",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.6.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.5.0",
+    "vite": "^6.3.5"
+  },
+  "overrides": {
+    "rollup": "npm:@rollup/wasm-node@^4.40.0",
+    "esbuild": "npm:esbuild-wasm@^0.25.0"
+  }
+}
