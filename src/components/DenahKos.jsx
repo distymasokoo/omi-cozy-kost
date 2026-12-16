@@ -10,8 +10,7 @@ import { STATUS } from '../data/schema.js';
  * Karena itu komponen ini:
  *  1. Menyediakan slot denah bangunan (prop `denah`) yang kosong sampai
  *     informasi denah sebenarnya tersedia, dan
- *  2. Menampilkan peta kode kamar: seluruh 13 kamar dari laporan dikelompokkan
- *     menurut awalan kode kamar, bukan menurut posisi fisik.
+ *  2. Menampilkan kamar per lantai (angka pertama kode kamar = nomor lantai).
  *
  * Format `denah` yang disiapkan untuk diisi nanti:
  *   {
@@ -56,9 +55,9 @@ export default function DenahKos({ kamar = [], denah = null, compact = false }) 
       )}
 
       <div className="denah-panel">
-        <h3 className="denah-heading">Peta kode kamar</h3>
+        <h3 className="denah-heading">Kamar per lantai</h3>
         <p className="denah-note">
-          <Info size={14} aria-hidden="true" /> Dikelompokkan menurut awalan kode kamar, bukan posisi fisik di bangunan.
+          <Info size={14} aria-hidden="true" /> Angka pertama kode kamar menunjukkan lantai.
         </p>
         {kamar.length === 0 ? (
           <EmptyState compact title="Belum ada data kamar." />
@@ -67,7 +66,7 @@ export default function DenahKos({ kamar = [], denah = null, compact = false }) 
             .sort()
             .map((g) => (
               <div className="denah-row" key={g}>
-                <span className="denah-row-label">Kode {g}xx</span>
+                <span className="denah-row-label">Lantai {g}</span>
                 <div className="denah-tiles">
                   {grup[g].map((k) => (
                     <Link key={k.kode_kamar} to={`/kamar/${k.kode_kamar}`} className={`denah-tile tipe-${k.tipe_id}`} title={`Kamar ${k.kode_kamar} · ${k.nama_tipe}`}>

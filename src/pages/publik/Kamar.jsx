@@ -108,7 +108,7 @@ export default function Kamar() {
             <div className="sticky stack">
               <MapEmbed height={300} />
               <div className="card">
-                <h2 className="card-title">Peta kode kamar</h2>
+                <h2 className="card-title">Kamar per lantai</h2>
                 <DenahKos kamar={kamar} compact />
               </div>
             </div>
