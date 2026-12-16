@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { UserRound, ShieldCheck } from 'lucide-react';
 import Logo from '../../components/Logo.jsx';
 import EntityForm from '../../components/EntityForm.jsx';
@@ -8,7 +8,9 @@ import { list, login } from '../../services/api.js';
 import { kolom } from '../../data/schema.js';
 
 export default function Masuk() {
-  const [peran, setPeran] = useState('penghuni');
+  const loc = useLocation();
+  const nav = useNavigate();
+  const [peran, setPeran] = useState(loc.state?.peran || 'penghuni');
   const { data } = useData(() => list('kamar'));
   const kamar = data || [];
 
@@ -17,8 +19,16 @@ export default function Masuk() {
     { ...kolom('penghuni', 'nama_penghuni'), label: 'Nama lengkap' },
     { ...kolom('kamar', 'kode_kamar'), label: 'Nomor kamar', choices: kamar.map((k) => ({ value: k.kode_kamar, label: k.kode_kamar })) },
   ];
-  // Tabel ADMIN pada laporan: admin_id, nama_admin, username.
-  const fieldsAdmin = [kolom('admin', 'username')];
+  // Tabel admin di database: username dan password_hash.
+  const fieldsAdmin = [
+    kolom('admin', 'username'),
+    { name: 'password', label: 'Password', type: 'varchar', input: 'password', required: true },
+  ];
+
+  const masuk = async (d) => {
+    await login(peran, d);
+    nav(loc.state?.dari || (peran === 'admin' ? '/admin' : '/penghuni'), { replace: true });
+  };
 
   return (
     <div className="auth">
@@ -35,17 +45,14 @@ export default function Masuk() {
         </div>
 
         {peran === 'penghuni' ? (
-          <EntityForm key={`p-${kamar.length}`} fields={fieldsPenghuni} submitLabel="Masuk sebagai Penghuni" onSubmit={(d) => login('penghuni', d)} />
+          <EntityForm key={`p-${kamar.length}`} fields={fieldsPenghuni} submitLabel="Masuk sebagai Penghuni" onSubmit={masuk} />
         ) : (
-          <EntityForm key="a" fields={fieldsAdmin} submitLabel="Masuk sebagai Admin" onSubmit={(d) => login('admin', d)} />
+          <EntityForm key="a" fields={fieldsAdmin} submitLabel="Masuk sebagai Admin" onSubmit={masuk} />
         )}
 
-        <p className="auth-foot muted">
-          Pratinjau tampilan tanpa data:{' '}
-          <Link to={peran === 'penghuni' ? '/penghuni' : '/admin'} className="link">
-            {peran === 'penghuni' ? 'Portal Penghuni' : 'Dashboard Admin'}
-          </Link>
-        </p>
+        {peran === 'penghuni' && (
+          <p className="auth-foot muted">Gunakan nama lengkap dan nomor kamar sesuai booking yang dicatat admin.</p>
+        )}
       </div>
     </div>
   );

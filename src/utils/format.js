@@ -1,5 +1,3 @@
-import { FASILITAS } from '../data/referensi.js';
-
 export function rupiah(n) {
   if (n === null || n === undefined || n === '') return '—';
   return 'Rp' + Number(n).toLocaleString('id-ID', { maximumFractionDigits: 2 });
@@ -19,12 +17,9 @@ export function waktu(v) {
   return d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
 }
 
-/** Label Indonesia untuk fasilitas (fallback ke nama_fasilitas dari database). */
+/** Nama fasilitas untuk tampilan (nama_fasilitas di database sudah berbahasa Indonesia). */
 export function labelFasilitas(f) {
-  if (!f) return '';
-  if (f.label) return f.label;
-  const ref = FASILITAS.find((x) => x.nama_fasilitas === f.nama_fasilitas);
-  return ref?.label ?? f.nama_fasilitas;
+  return f?.nama_fasilitas ?? '';
 }
 
 export function hariIni() {

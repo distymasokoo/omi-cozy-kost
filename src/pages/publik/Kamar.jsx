@@ -98,7 +98,7 @@ export default function Kamar() {
               </div>
             ) : statusBelumAda ? (
               <EmptyState title="Data status kamar belum tersedia.">
-                Status ketersediaan kamar akan ditampilkan setelah website terhubung ke database.
+                Status ketersediaan kamar belum dicatat oleh admin.
               </EmptyState>
             ) : (
               !loading && <EmptyState title="Tidak ada kamar yang cocok.">Ubah kata kunci atau filter pencarian.</EmptyState>

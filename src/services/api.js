@@ -1,79 +1,143 @@
-// Lapisan akses data.
+// Lapisan akses data: semua data dibaca dan disimpan melalui REST API (/api)
+// yang terhubung ke database PostgreSQL omi_cozy_kost.
 //
-// SAAT INI WEBSITE BELUM TERHUBUNG KE DATABASE SQL.
-// - Tabel referensi (tipe_kamar, kamar, fasilitas, fasilitas_kamar) dibaca dari
-//   data yang tercantum di laporan (src/data/referensi.js).
-// - Tabel transaksi (admin, penghuni, booking, metode_pembayaran, pembayaran,
-//   bukti_pembayaran, pengaduan, pengajuan_keluar) selalu mengembalikan daftar kosong.
-// - Operasi simpan/ubah tidak menyimpan apa pun; fungsi melempar
-//   MenungguIntegrasiError agar antarmuka menampilkan keterangan yang jujur.
-//
-// Cara integrasi: ganti isi fungsi di bawah dengan pemanggilan REST API backend
-// (mis. fetch(`${API_BASE_URL}/${tabel}`)). Nama tabel dan atribut sudah sama
-// dengan skema laporan sehingga komponen halaman tidak perlu diubah.
+// - Versi Vercel memakai /api di domain yang sama.
+// - Versi GitHub Pages memakai VITE_API_URL (diatur di workflow deploy).
 
-import { TIPE_KAMAR, KAMAR, FASILITAS, FASILITAS_KAMAR } from '../data/referensi.js';
 import { SCHEMA } from '../data/schema.js';
 
-export const DB_TERHUBUNG = false;
-export const API_BASE_URL = ''; // diisi saat backend tersedia
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '');
+const KUNCI_SESI = 'omi-sesi';
+const EVENT_DATA = 'omi:data-berubah';
+const EVENT_SESI = 'omi:sesi-berubah';
 
-export class MenungguIntegrasiError extends Error {
-  constructor(aksi = 'Penyimpanan data') {
-    super(`${aksi} akan aktif setelah website terhubung ke database SQL.`);
-    this.name = 'MenungguIntegrasiError';
+/* ---------------------------- Sesi login ---------------------------- */
+
+export function sesi() {
+  try {
+    return JSON.parse(localStorage.getItem(KUNCI_SESI)) || null;
+  } catch {
+    return null;
   }
 }
 
-const REFERENSI = {
-  tipe_kamar: TIPE_KAMAR,
-  kamar: KAMAR,
-  fasilitas: FASILITAS,
-  fasilitas_kamar: FASILITAS_KAMAR,
-};
+function simpanSesi(s) {
+  if (s) localStorage.setItem(KUNCI_SESI, JSON.stringify(s));
+  else localStorage.removeItem(KUNCI_SESI);
+  window.dispatchEvent(new Event(EVENT_SESI));
+}
+
+export function onSesiBerubah(fn) {
+  window.addEventListener(EVENT_SESI, fn);
+  return () => window.removeEventListener(EVENT_SESI, fn);
+}
+
+export function onDataBerubah(fn) {
+  window.addEventListener(EVENT_DATA, fn);
+  return () => window.removeEventListener(EVENT_DATA, fn);
+}
+const dataBerubah = () => window.dispatchEvent(new Event(EVENT_DATA));
+
+/* ------------------------------ Request ------------------------------ */
+
+async function request(method, path, body) {
+  const s = sesi();
+  let res;
+  try {
+    res = await fetch(`${API_BASE_URL}/${path}`, {
+      method,
+      headers: {
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(s?.token ? { Authorization: `Bearer ${s.token}` } : {}),
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch {
+    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet.');
+  }
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && s && path !== 'login') simpanSesi(null);
+  if (!res.ok) throw new Error(data.error || `Permintaan gagal (${res.status}).`);
+  return data;
+}
 
 function cekTabel(tabel) {
-  if (!SCHEMA[tabel]) throw new Error(`Tabel "${tabel}" tidak ada di rancangan database`);
+  if (!SCHEMA[tabel]) throw new Error(`Tabel "${tabel}" tidak ada di database`);
 }
 
-/** SELECT * FROM <tabel> */
+/* ------------------------------ CRUD ------------------------------ */
+
+/** SELECT * FROM <tabel> (dibatasi sesuai peran pengguna). */
 export async function list(tabel) {
   cekTabel(tabel);
-  return REFERENSI[tabel] ? REFERENSI[tabel].map((r) => ({ ...r })) : [];
+  return request('GET', tabel);
 }
 
-/** SELECT * FROM <tabel> WHERE <pk> = id */
-export async function get(tabel, id) {
-  const rows = await list(tabel);
-  const pk = SCHEMA[tabel].pk[0];
-  return rows.find((r) => String(r[pk]) === String(id)) || null;
+/** Ubah File dari input menjadi data URL agar tersimpan di kolom file_bukti (TEXT). */
+function bacaFile(file) {
+  if (!file || typeof file === 'string') return Promise.resolve(file || null);
+  if (file.size > 3 * 1024 * 1024) return Promise.reject(new Error('Ukuran file bukti maksimal 3 MB.'));
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('File tidak dapat dibaca.'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function siapkan(data) {
+  if (data && 'file_bukti' in data) return { ...data, file_bukti: await bacaFile(data.file_bukti) };
+  return data;
 }
 
 /** INSERT INTO <tabel> */
-export async function create(tabel /* , data */) {
+export async function create(tabel, data) {
   cekTabel(tabel);
-  throw new MenungguIntegrasiError(`Penyimpanan data ${SCHEMA[tabel].label.toLowerCase()}`);
+  const hasil = await request('POST', tabel, await siapkan(data));
+  dataBerubah();
+  return hasil;
 }
 
 /** UPDATE <tabel> SET ... WHERE <pk> = id */
-export async function update(tabel /* , id, data */) {
+export async function update(tabel, id, data) {
   cekTabel(tabel);
-  throw new MenungguIntegrasiError(`Perubahan data ${SCHEMA[tabel].label.toLowerCase()}`);
+  const hasil = await request('PATCH', `${tabel}/${encodeURIComponent(id)}`, data);
+  dataBerubah();
+  return hasil;
 }
 
-/** Upload file bukti pembayaran (file_bukti menyimpan lokasi file). */
-export async function uploadBukti(/* file */) {
-  throw new MenungguIntegrasiError('Unggah bukti pembayaran');
+/** Ambil file bukti pembayaran; mengembalikan { url (blob), jenis (MIME) } untuk pratinjau. */
+export async function bukaBukti(buktiId) {
+  const { file_bukti } = await request('GET', `bukti_pembayaran/${buktiId}/file`);
+  const blob = await (await fetch(file_bukti)).blob();
+  return { url: URL.createObjectURL(blob), jenis: blob.type };
 }
 
-/** Autentikasi (admin: username; penghuni: nama lengkap + nomor kamar sesuai laporan BAB 7.2). */
-export async function login(/* peran, kredensial */) {
-  throw new MenungguIntegrasiError('Proses masuk');
+/* ------------------------------ Login ------------------------------ */
+
+/** Admin: username + password. Penghuni: nama lengkap + nomor kamar (laporan BAB 7.2). */
+export async function login(peran, kredensial) {
+  const hasil = await request('POST', 'login', { peran, ...kredensial });
+  simpanSesi(hasil);
+  return hasil;
 }
 
-// ---------- Query gabungan (setara contoh query BAB 5.8) ----------
+export function logout() {
+  simpanSesi(null);
+}
 
-/** 5.8.1 + 5.8.2: informasi kamar beserta tipe, harga, dan fasilitasnya. */
+/** Perbarui data pengguna yang sedang masuk dari database. */
+export async function segarkanSesi() {
+  const s = sesi();
+  if (!s) return null;
+  const hasil = await request('GET', 'sesi');
+  simpanSesi({ ...s, user: hasil.user });
+  return hasil;
+}
+
+/* ---------- Query gabungan (setara contoh query BAB 5.8) ---------- */
+
+/** Informasi kamar beserta tipe, harga, dan fasilitasnya. */
 export async function kamarLengkap() {
   const [kamar, tipe, fasilitas, fk] = await Promise.all([
     list('kamar'),

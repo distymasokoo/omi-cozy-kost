@@ -1,13 +1,30 @@
 import { useState, useEffect } from 'react';
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, ArrowLeft } from 'lucide-react';
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X, ArrowLeft, LogOut } from 'lucide-react';
 import Logo from './Logo.jsx';
+import { useSesi } from '../services/useData.js';
+import { logout, segarkanSesi } from '../services/api.js';
 
-/** Layout dashboard (admin & penghuni) dengan sidebar responsif. */
+/** Layout dashboard (admin & penghuni) dengan sidebar responsif. Hanya untuk pengguna yang sudah masuk. */
 export default function DashboardLayout({ peran, menu }) {
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  const nav = useNavigate();
+  const sesi = useSesi();
+  const kode = peran.toLowerCase();
   useEffect(() => setOpen(false), [loc.pathname]);
+  useEffect(() => {
+    if (sesi?.peran === kode) segarkanSesi().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  if (sesi?.peran !== kode) return <Navigate to="/masuk" replace state={{ peran: kode, dari: loc.pathname }} />;
+
+  const nama = sesi.user?.username || sesi.user?.nama_penghuni;
+  const keluar = () => {
+    logout();
+    nav('/masuk', { replace: true });
+  };
 
   return (
     <div className="dash">
@@ -24,6 +41,9 @@ export default function DashboardLayout({ peran, menu }) {
             </NavLink>
           ))}
         </nav>
+        <button type="button" className="dash-back" onClick={keluar}>
+          <LogOut size={16} /> Keluar
+        </button>
         <Link to="/" className="dash-back">
           <ArrowLeft size={16} /> Ke website
         </Link>
@@ -36,7 +56,7 @@ export default function DashboardLayout({ peran, menu }) {
             {open ? <X size={22} /> : <Menu size={22} />}
           </button>
           <span className="dash-top-title">Dashboard {peran}</span>
-          <span className="dash-top-user">Belum masuk</span>
+          <span className="dash-top-user">{nama}</span>
         </header>
         <main className="dash-content" id="konten">
           <Outlet />

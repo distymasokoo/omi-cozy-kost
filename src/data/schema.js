@@ -1,7 +1,8 @@
-// Struktur 12 tabel sesuai laporan "Perancangan dan Implementasi Database
-// Sistem Informasi Manajemen Omi Cozy Kos" (BAB 4.4 & BAB 5.3).
-// Nama tabel dan atribut mengikuti laporan apa adanya agar frontend
-// dapat langsung dipetakan ke database PostgreSQL tanpa perubahan.
+// Struktur 12 tabel database PostgreSQL omi_cozy_kost (file DB OMI dari pemilik),
+// yang dirancang pada laporan "Perancangan dan Implementasi Database Sistem
+// Informasi Manajemen Omi Cozy Kos". Bila database berbeda dari laporan,
+// yang diikuti adalah database (admin memakai password_hash tanpa nama_admin;
+// no_telepon dan tanggal_keluar boleh kosong).
 //
 // Properti kolom:
 //   name      : nama atribut di database
@@ -31,8 +32,8 @@ export const SCHEMA = {
     pk: ['admin_id'],
     columns: [
       { name: 'admin_id', label: 'ID Admin', type: 'serial', pk: true },
-      { name: 'nama_admin', label: 'Nama Admin', type: 'varchar', max: 100, required: true },
       { name: 'username', label: 'Username', type: 'varchar', max: 50, required: true, unique: true },
+      { name: 'password_hash', label: 'Password', type: 'text' },
     ],
   },
   penghuni: {
@@ -41,7 +42,7 @@ export const SCHEMA = {
     columns: [
       { name: 'penghuni_id', label: 'ID Penghuni', type: 'serial', pk: true },
       { name: 'nama_penghuni', label: 'Nama Penghuni', type: 'varchar', max: 100, required: true },
-      { name: 'no_telepon', label: 'No. Telepon', type: 'varchar', max: 20, required: true },
+      { name: 'no_telepon', label: 'No. Telepon', type: 'varchar', max: 20 },
       { name: 'status_penghuni', label: 'Status Penghuni', type: 'varchar', max: 20, required: true, options: STATUS.penghuni, default: 'Aktif' },
     ],
   },
@@ -151,7 +152,7 @@ export const SCHEMA = {
       { name: 'booking_id', label: 'Booking', type: 'int', required: true, fk: 'booking' },
       { name: 'admin_id', label: 'Admin Pemroses', type: 'int', fk: 'admin' },
       { name: 'tanggal_pengajuan', label: 'Tanggal Pengajuan', type: 'date', required: true },
-      { name: 'tanggal_keluar', label: 'Tanggal Keluar', type: 'date', required: true },
+      { name: 'tanggal_keluar', label: 'Tanggal Keluar', type: 'date' },
       { name: 'alasan', label: 'Alasan', type: 'text' },
       { name: 'status_verifikasi', label: 'Status Verifikasi', type: 'varchar', max: 20, required: true, options: STATUS.pengajuanKeluar, default: 'Menunggu' },
     ],

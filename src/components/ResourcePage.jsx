@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Plus, Search } from 'lucide-react';
-import { PageHeader, Modal, IntegrasiNotice } from './ui.jsx';
+import { PageHeader, Modal } from './ui.jsx';
 import DataTable from './DataTable.jsx';
 import EntityForm from './EntityForm.jsx';
 import { SCHEMA } from '../data/schema.js';
@@ -20,7 +20,7 @@ import { create } from '../services/api.js';
  */
 export default function ResourcePage({
   title, description, tabel, rows = [], columns, searchKeys = [], statusKey, statusOptions,
-  formFields, formTitle, addLabel = 'Tambah', formValidate, formNote, renderDetail, extra, emptyText, integrasiText,
+  formFields, formTitle, addLabel = 'Tambah', formValidate, formNote, renderDetail, extra, emptyText,
 }) {
   const [q, setQ] = useState('');
   const [st, setSt] = useState('');
@@ -49,7 +49,6 @@ export default function ResourcePage({
           )
         }
       />
-      <IntegrasiNotice>{integrasiText}</IntegrasiNotice>
 
       {(searchKeys.length > 0 || statusOptions) && (
         <div className="toolbar" role="search">

@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Notice } from './ui.jsx';
-import { MenungguIntegrasiError } from '../services/api.js';
 
 /**
  * Form reusable yang dibangun dari definisi kolom di data/schema.js.
@@ -87,11 +86,7 @@ export default function EntityForm({ fields, initial, onSubmit, submitLabel = 'S
       const hasil = await onSubmit(payload);
       setStatus(hasil?.status || { tone: 'success', text: 'Data berhasil disimpan.' });
     } catch (err) {
-      if (err instanceof MenungguIntegrasiError) {
-        setStatus({ tone: 'info', title: 'Data valid', text: err.message + ' Tidak ada data yang disimpan.' });
-      } else {
-        setStatus({ tone: 'warning', text: err.message });
-      }
+      setStatus({ tone: 'warning', text: err.message });
     } finally {
       setBusy(false);
     }
@@ -172,7 +167,7 @@ function Field({ f, value, error, onChange }) {
     control = <textarea {...common} className="input" rows={3} value={value} placeholder={f.placeholder} onChange={(e) => onChange(e.target.value)} />;
   } else {
     const type =
-      f.type === 'date' ? 'date' : f.type === 'timestamp' ? 'datetime-local' : f.type === 'numeric' ? 'number' : f.input === 'tel' ? 'tel' : 'text';
+      f.type === 'date' ? 'date' : f.type === 'timestamp' ? 'datetime-local' : f.type === 'numeric' ? 'number' : f.input === 'tel' ? 'tel' : f.input === 'password' ? 'password' : 'text';
     control = (
       <input
         {...common}
@@ -193,7 +188,7 @@ function Field({ f, value, error, onChange }) {
     <div className={`field ${f.full || f.type === 'text' || f.input === 'checklist' ? 'field-full' : ''}`}>
       <label htmlFor={id} id={`${id}-lbl`} className="label">
         {f.label} {f.required && f.input !== 'readonly' && <span className="req" aria-hidden="true">*</span>}
-        <span className="label-attr">{f.name}</span>
+        {f.input !== 'password' && <span className="label-attr">{f.name}</span>}
       </label>
       {control}
       {error ? (

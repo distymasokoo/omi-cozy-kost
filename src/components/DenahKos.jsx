@@ -83,7 +83,7 @@ export default function DenahKos({ kamar = [], denah = null, compact = false }) 
         <div className="denah-legend">
           <span><i className="swatch tipe-1" /> Standard</span>
           <span><i className="swatch tipe-2" /> Deluxe</span>
-          {!compact && <span className="muted">Status kamar: {STATUS.kamar.join(' · ')} (menunggu data)</span>}
+          {!compact && <span className="muted">Status kamar: {STATUS.kamar.join(' · ')}</span>}
         </div>
       </div>
     </div>

@@ -3,11 +3,11 @@
 // mengunggah bukti pembayaran, menyampaikan pengaduan, dan mengajukan keluar.
 import { useState } from 'react';
 import { Upload } from 'lucide-react';
-import { PageHeader, Card, IntegrasiNotice, DetailList, StatusBadge, EmptyState, Modal } from '../../components/ui.jsx';
+import { PageHeader, Card, DetailList, StatusBadge, EmptyState, Modal } from '../../components/ui.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import EntityForm from '../../components/EntityForm.jsx';
-import { useData } from '../../services/useData.js';
-import { list, create, uploadBukti } from '../../services/api.js';
+import { useData, useSesi } from '../../services/useData.js';
+import { list, create, bukaBukti } from '../../services/api.js';
 import { kolom, kolomList } from '../../data/schema.js';
 import { rupiah, tanggal, waktu, hariIni } from '../../utils/format.js';
 
@@ -16,18 +16,20 @@ const useList = (t) => useData(() => list(t)).data || [];
 /* ======================= Informasi Sewa ======================= */
 export function InfoSewa() {
   const booking = useList('booking');
+  const dataPenghuni = useList('penghuni');
+  const s = useSesi();
+  const penghuni = dataPenghuni[0] || s?.user || {};
   const aktif = booking.find((b) => b.status_booking === 'Aktif' || b.status_booking === 'Dipesan');
   return (
     <div className="stack">
       <PageHeader title="Informasi Sewa" description="Data diri penghuni, booking yang sedang berjalan, dan riwayat booking." />
-      <IntegrasiNotice />
       <div className="two-col">
         <Card title="Data penghuni">
           <DetailList
             items={[
-              [kolom('penghuni', 'nama_penghuni').label, null],
-              [kolom('penghuni', 'no_telepon').label, null],
-              [kolom('penghuni', 'status_penghuni').label, null],
+              [kolom('penghuni', 'nama_penghuni').label, penghuni.nama_penghuni],
+              [kolom('penghuni', 'no_telepon').label, penghuni.no_telepon],
+              [kolom('penghuni', 'status_penghuni').label, penghuni.status_penghuni && <StatusBadge key="s" value={penghuni.status_penghuni} />],
             ]}
           />
         </Card>
@@ -103,7 +105,6 @@ export function PembayaranPenghuni() {
           </>
         }
       />
-      <IntegrasiNotice />
       <div className="two-col">
         <Card title="Status pembayaran terakhir">
           {terakhir ? (
@@ -159,15 +160,12 @@ export function PembayaranPenghuni() {
           fields={fieldsBayar}
           submitLabel="Kirim Pembayaran"
           onCancel={() => setKirim(false)}
-          onSubmit={async (d) => {
-            await uploadBukti(d.file_bukti);
-            await create('pembayaran', d);
-          }}
+          onSubmit={(d) => create('pembayaran', d)}
         />
       </Modal>
       <Modal open={tambahBukti} onClose={() => setTambahBukti(false)} title="Unggah Bukti Pembayaran Tambahan">
         <p className="muted mb-2">Satu pembayaran dapat memiliki lebih dari satu bukti. Bukti sebelumnya tidak dihapus.</p>
-        <EntityForm fields={fieldsBukti} submitLabel="Unggah Bukti" onCancel={() => setTambahBukti(false)} onSubmit={(d) => uploadBukti(d.file_bukti)} />
+        <EntityForm fields={fieldsBukti} submitLabel="Unggah Bukti" onCancel={() => setTambahBukti(false)} onSubmit={(d) => create('bukti_pembayaran', d)} />
       </Modal>
       <Modal open={!!detail} onClose={() => setDetail(null)} title="Detail Pembayaran">
         {detail && <DetailPembayaran p={detail} bukti={bukti.filter((b) => b.pembayaran_id === detail.pembayaran_id)} />}
@@ -177,6 +175,14 @@ export function PembayaranPenghuni() {
 }
 
 export function DetailPembayaran({ p, bukti = [], metode = [] }) {
+  const [pratinjau, setPratinjau] = useState(null);
+  const lihat = async (id) => {
+    try {
+      setPratinjau({ id, ...(await bukaBukti(id)) });
+    } catch (e) {
+      setPratinjau({ id, error: e.message });
+    }
+  };
   return (
     <div className="stack">
       <DetailList
@@ -194,7 +200,7 @@ export function DetailPembayaran({ p, bukti = [], metode = [] }) {
       <DataTable
         columns={[
           kolom('bukti_pembayaran', 'bukti_id'),
-          { ...kolom('bukti_pembayaran', 'file_bukti'), render: (r) => <a className="link" href={r.file_bukti} target="_blank" rel="noopener noreferrer">Lihat file</a> },
+          { ...kolom('bukti_pembayaran', 'file_bukti'), render: (r) => <button type="button" className="link" onClick={() => lihat(r.bukti_id)}>Lihat file</button> },
           { ...kolom('bukti_pembayaran', 'tanggal_upload'), render: (r) => waktu(r.tanggal_upload) },
           kolom('bukti_pembayaran', 'keterangan'),
         ]}
@@ -202,6 +208,17 @@ export function DetailPembayaran({ p, bukti = [], metode = [] }) {
         rowKey={(r) => r.bukti_id}
         emptyText="Belum ada bukti pembayaran."
       />
+      {pratinjau?.error && <p className="field-error">{pratinjau.error}</p>}
+      {pratinjau?.url && (
+        <div className="stack">
+          {pratinjau.jenis.startsWith('image/') ? (
+            <img src={pratinjau.url} alt={`Bukti pembayaran ${pratinjau.id}`} style={{ maxWidth: '100%', border: '1px solid var(--border)', borderRadius: 8 }} />
+          ) : (
+            <object data={pratinjau.url} type={pratinjau.jenis} style={{ width: '100%', height: 420 }} aria-label={`Bukti pembayaran ${pratinjau.id}`} />
+          )}
+          <a className="link" href={pratinjau.url} target="_blank" rel="noopener noreferrer">Buka di tab baru</a>
+        </div>
+      )}
     </div>
   );
 }
@@ -212,7 +229,6 @@ export function PengaduanPenghuni() {
   return (
     <div className="stack">
       <PageHeader title="Pengaduan" description="Sampaikan laporan atau keluhan kepada admin dan pantau status penanganannya." />
-      <IntegrasiNotice />
       <Card title="Buat pengaduan">
         <EntityForm fields={[kolom('pengaduan', 'isi_pengaduan')]} submitLabel="Kirim Pengaduan" onSubmit={(d) => create('pengaduan', d)} />
       </Card>
@@ -246,7 +262,6 @@ export function PengajuanKeluarPenghuni() {
   return (
     <div className="stack">
       <PageHeader title="Pengajuan Keluar" description="Ajukan permohonan untuk mengakhiri masa sewa. Admin akan menyetujui atau menolak pengajuan." />
-      <IntegrasiNotice />
       <Card title="Buat pengajuan keluar">
         <EntityForm
           fields={fields}

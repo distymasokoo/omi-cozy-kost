@@ -27,6 +27,8 @@ jobs:
       - run: npm run build
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
+          # GitHub Pages tidak menjalankan backend; data diambil dari API di Vercel.
+          VITE_API_URL: https://omi-cozy-kost.vercel.app/api
       # Fallback SPA: rute seperti /kamar/101 tetap terbuka saat di-refresh
       - run: cp dist/index.html dist/404.html
       - uses: actions/upload-pages-artifact@v3

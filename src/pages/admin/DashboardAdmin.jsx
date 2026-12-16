@@ -7,7 +7,7 @@ import { BedDouble, Layers, Users, CalendarCheck, Wallet, MessageSquareWarning, 
 import ResourcePage from '../../components/ResourcePage.jsx';
 import DataTable from '../../components/DataTable.jsx';
 import EntityForm from '../../components/EntityForm.jsx';
-import { PageHeader, Card, StatCard, StatusBadge, IntegrasiNotice, DetailList, Modal, Notice } from '../../components/ui.jsx';
+import { PageHeader, Card, StatCard, StatusBadge, DetailList, Modal, Notice } from '../../components/ui.jsx';
 import { DetailPembayaran } from '../penghuni/PortalPenghuni.jsx';
 import { useData } from '../../services/useData.js';
 import { list, update, create, kamarLengkap } from '../../services/api.js';
@@ -35,9 +35,8 @@ export function RingkasanAdmin() {
   return (
     <div className="stack">
       <PageHeader title="Ringkasan" description="Gambaran umum data operasional OMI Cozy Kost." />
-      <IntegrasiNotice>Jumlah kamar dan tipe kamar berasal dari laporan. Data penghuni, booking, pembayaran, pengaduan, dan pengajuan keluar akan tampil setelah terhubung ke database SQL.</IntegrasiNotice>
       <div className="stat-grid">
-        <StatCard label="Total kamar" value={kamar.length || null} note="Sesuai data kamar pada laporan." icon={BedDouble} />
+        <StatCard label="Total kamar" value={kamar.length || null} icon={BedDouble} />
         <StatCard label="Tipe kamar" value={tipe.length || null} note={tipe.map((t) => t.nama_tipe).join(' & ')} icon={Layers} />
         <StatCard label="Penghuni aktif" value={hitung(penghuni, (p) => p.status_penghuni === 'Aktif')} icon={Users} />
         <StatCard label="Booking aktif" value={hitung(booking, (b) => b.status_booking === 'Aktif')} icon={CalendarCheck} />
@@ -110,7 +109,6 @@ export function KamarAdmin() {
           </button>
         }
       />
-      <Notice>Kode kamar, tipe kamar, harga sewa, dan fasilitas diambil dari laporan. Status kamar belum tersedia; perubahan data akan tersimpan setelah terhubung ke database SQL.</Notice>
       <div className="tabs tabs-line" role="tablist">
         {Object.entries(judul).map(([k, v]) => (
           <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? 'active' : ''} onClick={() => setTab(k)}>{v}</button>
@@ -148,7 +146,7 @@ export function KamarAdmin() {
         <DataTable
           columns={[
             kolom('fasilitas', 'fasilitas_id'),
-            { ...kolom('fasilitas', 'nama_fasilitas'), render: (r) => <>{labelFasilitas(r)} <span className="muted">({r.nama_fasilitas})</span></> },
+            kolom('fasilitas', 'nama_fasilitas'),
             kolom('fasilitas', 'jenis_fasilitas'),
             { name: 'aksi', label: 'Aksi', showName: false, render: (r) => <button type="button" className="btn btn-ghost btn-sm" onClick={() => setEdit({ jenis: 'fasilitas', row: r })}><Pencil size={14} /> Ubah</button> },
           ]}
@@ -227,7 +225,7 @@ export function BookingAdmin() {
       help: 'Penghuni lama yang kembali menyewa cukup dipilih di sini; tidak perlu membuat data penghuni baru.',
     },
     kode_kamar: { choices: kamar.map((k) => ({ value: k.kode_kamar, label: `${k.kode_kamar} — ${k.nama_tipe}` })) },
-    admin_id: { input: 'readonly', display: 'Admin yang sedang masuk (terisi otomatis setelah integrasi login)' },
+    admin_id: { input: 'readonly', display: 'Admin yang sedang masuk (terisi otomatis)' },
   });
 
   return (
@@ -296,9 +294,11 @@ export function PembayaranAdmin() {
 
 function VerifikasiPembayaran({ p, metode, bukti }) {
   const [msg, setMsg] = useState(null);
+  const [selesai, setSelesai] = useState(null);
   const proses = async (status) => {
     try {
       await update('pembayaran', p.pembayaran_id, { status_pembayaran: status });
+      setSelesai(status);
     } catch (e) {
       setMsg(e.message);
     }
@@ -306,7 +306,8 @@ function VerifikasiPembayaran({ p, metode, bukti }) {
   return (
     <div className="stack">
       <DetailPembayaran p={p} bukti={bukti} metode={metode} />
-      {p.status_pembayaran === 'Menunggu Verifikasi' && (
+      {selesai && <Notice tone="success">Status pembayaran diperbarui menjadi {selesai}.</Notice>}
+      {!selesai && p.status_pembayaran === 'Menunggu Verifikasi' && (
         <div className="form-actions">
           <button type="button" className="btn btn-outline" onClick={() => proses('Ditolak')}>Tolak</button>
           <button type="button" className="btn btn-primary" onClick={() => proses('Terverifikasi')}>Verifikasi</button>
@@ -413,9 +414,11 @@ export function PengajuanKeluarAdmin() {
 
 function ProsesPengajuan({ p }) {
   const [msg, setMsg] = useState(null);
+  const [selesai, setSelesai] = useState(null);
   const proses = async (status) => {
     try {
       await update('pengajuan_keluar', p.pengajuan_id, { status_verifikasi: status });
+      setSelesai(status);
     } catch (e) {
       setMsg(e.message);
     }
@@ -423,7 +426,8 @@ function ProsesPengajuan({ p }) {
   return (
     <div className="stack">
       <DetailList items={[['Booking', p.booking_id], ['Tanggal pengajuan', tanggal(p.tanggal_pengajuan)], ['Tanggal keluar', tanggal(p.tanggal_keluar)], ['Alasan', p.alasan], ['Status', <StatusBadge key="s" value={p.status_verifikasi} />]]} />
-      {p.status_verifikasi === 'Menunggu' && (
+      {selesai && <Notice tone="success">Pengajuan keluar {selesai.toLowerCase()}.</Notice>}
+      {!selesai && p.status_verifikasi === 'Menunggu' && (
         <div className="form-actions">
           <button type="button" className="btn btn-outline" onClick={() => proses('Ditolak')}>Tolak</button>
           <button type="button" className="btn btn-primary" onClick={() => proses('Disetujui')}>Setujui</button>

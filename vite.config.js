@@ -8,5 +8,6 @@ const BASE_PATH = process.env.VITE_BASE || '/omi-cozy-kost/';
 export default defineConfig(({ command, isPreview }) => ({
   base: command === 'build' || isPreview ? BASE_PATH : '/',
   plugins: [react()],
-  server: { port: 5173, open: false },
+  // Saat pengembangan, /api diteruskan ke server API lokal (npm run dev:api).
+  server: { port: 5173, open: false, proxy: { '/api': 'http://localhost:3001' } },
 }));

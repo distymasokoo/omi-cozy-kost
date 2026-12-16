@@ -3,14 +3,16 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Frontend sistem informasi OMI Cozy Kost (belum terhubung ke database SQL)",
+  "description": "Frontend sistem informasi OMI Cozy Kost (React + Vercel Functions + PostgreSQL)",
   "scripts": {
     "dev": "vite",
+    "dev:api": "node dev-api.mjs",
     "build": "vite build",
     "preview": "vite preview"
   },
   "dependencies": {
     "lucide-react": "^0.511.0",
+    "pg": "^8.23.1",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-router-dom": "^7.6.1"
