@@ -93,7 +93,7 @@ export default function Beranda() {
         <div className="container">
           <div className="hero-grid">
             <div>
-              <p className="eyebrow">Kos di Kabupaten Malang</p>
+              <p className="eyebrow">Kos Putri Malang</p>
               <h1 className="hero-title">{BISNIS.nama}</h1>
               <p className="hero-text">
                 Penyewaan kamar kos di Griya Puri Sengkaling, Mulyoagung, Dau. Tersedia dua tipe kamar, Standard dan Deluxe,
