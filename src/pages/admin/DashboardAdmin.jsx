@@ -36,7 +36,7 @@ function useLabelBooking() {
 
 /* ======================= Ringkasan ======================= */
 export function RingkasanAdmin() {
-  // Angka utama dari view vw_dashboard_kost (laporan BAB 5.8.4).
+  // Angka utama dari ringkasan database (laporan BAB 5.8.4).
   const v = useData(ringkasan).data;
   const kamar = useList('kamar');
   const pembayaran = useList('pembayaran');
@@ -116,10 +116,10 @@ export function KamarAdmin() {
         options: undefined,
         choices: OPSI_AKTIF_KAMAR,
         default: 'Aktif',
-        help: 'Tersedia, Dipesan, dan Terisi diperbarui otomatis oleh database sesuai booking.',
+        help: 'Pilih Tidak Aktif bila kamar sedang tidak disewakan. Selain itu, status Tersedia, Dipesan, atau Terisi berubah sendiri mengikuti booking kamar.',
       },
     }),
-    { name: 'fasilitas_id', label: 'Fasilitas kamar', type: 'int', input: 'checklist', choices: opsiFasilitasKamar, help: 'Disimpan ke tabel fasilitas_kamar.' },
+    { name: 'fasilitas_id', label: 'Fasilitas kamar', type: 'int', input: 'checklist', choices: opsiFasilitasKamar, help: 'Centang fasilitas yang ada di kamar ini.' },
   ];
   const formTipe = kolomList('tipe_kamar', ['nama_tipe', 'harga_sewa']);
   const formFasilitas = kolomList('fasilitas', ['nama_fasilitas', 'jenis_fasilitas']);
@@ -226,7 +226,7 @@ export function PenghuniAdmin() {
       statusOptions={STATUS.penghuni}
       formFields={fields}
       addLabel="Tambah Penghuni"
-      extra={<Notice>Status penghuni diperbarui otomatis oleh database: Aktif bila memiliki booking Aktif, selain itu Tidak Aktif.</Notice>}
+      extra={<Notice>Status penghuni berubah sendiri: Aktif selama penghuni sedang menyewa kamar, dan Tidak Aktif bila tidak sedang menyewa.</Notice>}
       emptyText="Tabel penghuni masih kosong."
       renderDetail={(p) => (
         <div className="stack">
@@ -286,7 +286,7 @@ export function BookingAdmin() {
       formNote={
         <Notice>
           Satu kamar maupun satu penghuni tidak boleh memiliki booking Dipesan/Aktif dengan periode yang bertabrakan, dan kamar Tidak Aktif tidak dapat dibooking.
-          Status kamar dan penghuni diperbarui otomatis oleh database.
+          Status kamar dan penghuni akan menyesuaikan sendiri.
         </Notice>
       }
       formValidate={tanggalValid}
@@ -337,8 +337,8 @@ export function TagihanAdmin() {
       addLabel="Tambah Tagihan"
       extra={
         <Notice>
-          Tagihan rutin dibuat otomatis oleh function proses_tagihan_bulanan mulai bulan setelah bulan pertama sewa, dengan jatuh tempo di hari terakhir
-          setiap bulan. Tagihan yang melewati jatuh tempo menjadi Terlambat, dan menjadi Lunas setelah pembayarannya diverifikasi.
+          Tagihan sewa dibuat otomatis setiap bulan, dimulai dari bulan kedua masa sewa. Batas pembayarannya adalah hari terakhir
+          setiap bulan. Tagihan yang belum dibayar setelah batas itu ditandai Terlambat, dan berubah menjadi Lunas setelah admin memverifikasi pembayarannya.
         </Notice>
       }
       emptyText="Belum ada tagihan."
@@ -394,7 +394,7 @@ export function PembayaranAdmin() {
       searchKeys={['pembayaran_id', 'booking_id']}
       statusKey="status_pembayaran"
       statusOptions={STATUS.pembayaran}
-      extra={<Notice>Pembayaran tagihan yang diverifikasi membuat status tagihannya menjadi Lunas secara otomatis.</Notice>}
+      extra={<Notice>Setelah pembayaran tagihan diverifikasi, tagihan tersebut otomatis berubah menjadi Lunas.</Notice>}
       emptyText="Belum ada transaksi."
       renderDetail={(p) => <VerifikasiPembayaran p={p} metode={metode} tagihan={tagihan} bukti={bukti.filter((b) => b.pembayaran_id === p.pembayaran_id)} />}
     />
@@ -519,7 +519,7 @@ export function PengajuanKeluarAdmin() {
       extra={
         <Notice>
           Pengajuan hanya dapat disetujui untuk booking Aktif, dengan tanggal keluar setelah tanggal mulai sewa dan tidak melewati hari ini. Setelah disetujui,
-          database mengisi tanggal selesai booking, mengubah booking menjadi Selesai, lalu menyesuaikan status kamar dan penghuni.
+          masa sewa penghuni otomatis berakhir pada tanggal keluar tersebut, dan status kamar serta penghuni ikut menyesuaikan.
         </Notice>
       }
       renderDetail={(p) => <ProsesPengajuan p={p} label={label} />}

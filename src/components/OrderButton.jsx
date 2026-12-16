@@ -51,7 +51,7 @@ export default function OrderButton({ kamar, pesan, label = 'Order', className =
       </button>
       <Modal open={open} onClose={() => setOpen(false)} title="Order melalui WhatsApp Admin" width={520}>
         <Notice tone="warning" title="Nomor WhatsApp admin belum tersedia">
-          Tombol Order akan langsung membuka WhatsApp admin setelah nomor telepon admin tercatat di database.
+          Tombol Order akan langsung membuka WhatsApp admin setelah nomor telepon admin dicatat.
         </Notice>
         <p className="muted mt-2">Pesan yang akan dikirim ke admin:</p>
         <blockquote className="quote">{teks}</blockquote>

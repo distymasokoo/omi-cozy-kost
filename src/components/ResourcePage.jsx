@@ -56,7 +56,7 @@ export default function ResourcePage({
             <label className="search">
               <Search size={16} aria-hidden="true" />
               <span className="sr-only">Cari</span>
-              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Cari ${searchKeys.map((k) => k.replace(/_/g, ' ')).join(' / ')}`} />
+              <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={`Cari ${searchKeys.map((k) => (k.endsWith('_id') ? `nomor ${k.slice(0, -3)}` : k).replace(/_/g, ' ')).join(' / ')}`} />
             </label>
           )}
           {statusOptions && (
